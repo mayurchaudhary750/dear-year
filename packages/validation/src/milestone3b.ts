@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { currencySchema, localDateSchema, trackingYearSchema } from './index';
+import { currencySchema, localDateSchema, trackingYearSchema } from './primitives';
 
 const safeHttpUrlSchema = z
   .string()
