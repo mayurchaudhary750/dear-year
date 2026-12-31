@@ -1,0 +1,22 @@
+{
+  "name": "2027-life-tracker",
+  "version": "0.1.0",
+  "private": true,
+  "description": "2027 Life Tracker — Make every day count.",
+  "packageManager": "pnpm@12.26.0",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @life-tracker/web dev",
+    "dev:web": "pnpm --filter @life-tracker/web dev",
+    "build": "pnpm -r build",
+    "build:web": "pnpm --filter @life-tracker/web build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "lint": "pnpm -r lint"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.3"
+  }
+}

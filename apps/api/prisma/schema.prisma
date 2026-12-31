@@ -1,0 +1,1081 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DATABASE_DIRECT_URL")
+}
+
+// ---------------------------------------------------------------------------
+// Enums (aligned with DATABASE.md)
+// ---------------------------------------------------------------------------
+
+enum TrackingYearStatus {
+  PLANNED
+  ACTIVE
+  ARCHIVED
+
+  @@map("tracking_year_status")
+}
+
+enum ModuleKey {
+  habits
+  goals
+  journal
+  mood
+  fitness
+  finance
+  learning
+  countdowns
+  wrapped
+  sharing
+
+  @@map("module_key")
+}
+
+enum HabitType {
+  BOOLEAN
+  QUANTITATIVE
+
+  @@map("habit_type")
+}
+
+enum HabitPolarity {
+  BUILD
+  QUIT
+
+  @@map("habit_polarity")
+}
+
+enum HabitScheduleKind {
+  DAILY
+  WEEKDAYS
+  WEEKLY_COUNT
+  INTERVAL
+
+  @@map("habit_schedule_kind")
+}
+
+enum HabitStatus {
+  ACTIVE
+  PAUSED
+  ARCHIVED
+
+  @@map("habit_status")
+}
+
+enum HabitLogStatus {
+  COMPLETED
+  PARTIAL
+  SKIPPED
+  MISSED
+
+  @@map("habit_log_status")
+}
+
+enum GoalTimeframe {
+  ANNUAL
+  QUARTERLY
+  MONTHLY
+  CUSTOM
+  MULTI_YEAR
+
+  @@map("goal_timeframe")
+}
+
+enum GoalProgressMode {
+  MILESTONE
+  NUMERIC
+  HABIT_LINKED
+  MANUAL
+
+  @@map("goal_progress_mode")
+}
+
+enum GoalStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  AT_RISK
+  COMPLETED
+  PAUSED
+  ABANDONED
+
+  @@map("goal_status")
+}
+
+enum TokenPurpose {
+  EMAIL_VERIFY
+  PASSWORD_RESET
+
+  @@map("token_purpose")
+}
+
+enum JournalEntryType {
+  JOURNAL
+  MEMORY
+  GRATITUDE
+  REFLECTION
+
+  @@map("journal_entry_type")
+}
+
+enum MediaPurpose {
+  JOURNAL_ATTACHMENT
+  AVATAR
+
+  @@map("media_purpose")
+}
+
+enum MediaStatus {
+  PENDING_UPLOAD
+  PROCESSING
+  READY
+  FAILED
+  DELETED
+
+  @@map("media_status")
+}
+
+enum FinanceAccountType {
+  CHECKING
+  SAVINGS
+  CASH
+  CREDIT_CARD
+  INVESTMENT
+  WALLET
+  OTHER
+
+  @@map("finance_account_type")
+}
+
+enum FinanceCategoryKind {
+  INCOME
+  EXPENSE
+
+  @@map("finance_category_kind")
+}
+
+enum FinanceTxType {
+  INCOME
+  EXPENSE
+  TRANSFER
+
+  @@map("finance_tx_type")
+}
+
+enum LearningItemType {
+  BOOK
+  COURSE
+  ARTICLE
+  VIDEO
+  PODCAST
+  PROJECT
+  PAPER
+  OTHER
+
+  @@map("learning_item_type")
+}
+
+enum LearningStatus {
+  PLANNED
+  IN_PROGRESS
+  COMPLETED
+  PAUSED
+  DROPPED
+
+  @@map("learning_status")
+}
+
+enum LearningProgressUnit {
+  PAGES
+  LESSONS
+  CHAPTERS
+  MINUTES
+  PERCENT
+  NONE
+
+  @@map("learning_progress_unit")
+}
+
+enum CountdownRecurrence {
+  NONE
+  ANNUAL
+
+  @@map("countdown_recurrence")
+}
+
+enum ShareCardType {
+  STARTER_PACK
+  DAILY
+  WEEKLY
+  MONTHLY
+  YEAR_IN_PIXELS
+  GOAL_COMPLETION
+  WRAPPED
+
+  @@map("share_card_type")
+}
+
+enum ShareCardFormat {
+  STORY_9_16
+  SQUARE_1_1
+
+  @@map("share_card_format")
+}
+
+enum ExportFormat {
+  JSON
+  CSV_ZIP
+  FULL_ZIP
+
+  @@map("export_format")
+}
+
+enum ExportStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+  EXPIRED
+
+  @@map("export_status")
+}
+
+// ---------------------------------------------------------------------------
+// Identity, Auth & Auditing
+// ---------------------------------------------------------------------------
+
+model User {
+  id                    String    @id @default(uuid()) @db.Uuid
+  email                 String    @unique @db.VarChar(320)
+  passwordHash          String?   @map("password_hash")
+  displayName           String    @map("display_name") @db.VarChar(100)
+  handle                String?   @unique @db.VarChar(40)
+  bio                   String?   @db.VarChar(280)
+  emailVerifiedAt       DateTime? @map("email_verified_at") @db.Timestamptz(3)
+  onboardingCompletedAt DateTime? @map("onboarding_completed_at") @db.Timestamptz(3)
+  status                String    @default("ACTIVE") @db.VarChar(20)
+  deletionScheduledFor  DateTime? @map("deletion_scheduled_for") @db.Timestamptz(3)
+  createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt             DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  preferences         UserPreference?
+  sessions            AuthSession[]
+  oauthAccounts       OAuthAccount[]
+  verificationTokens  VerificationToken[]
+  auditLogs           AuditLog[]
+  subscription        Subscription?
+  trackingYears       TrackingYear[]
+  modulePreferences   UserModulePreference[]
+  dailyEntries        DailyEntry[]
+  habits              Habit[]
+  habitSchedules      HabitSchedule[]
+  habitStatusPeriods  HabitStatusPeriod[]
+  habitLogs           HabitLog[]
+  goals               Goal[]
+  goalMilestones      GoalMilestone[]
+  goalHabitLinks      GoalHabitLink[]
+  goalProgressLogs    GoalProgressLog[]
+  journalEntries      JournalEntry[]
+  tags                Tag[]
+  mediaAssets         MediaAsset[]
+  moodLogs            MoodLog[]
+  fitnessWorkouts     FitnessWorkout[]
+  bodyWeightLogs      BodyWeightLog[]
+  wellnessMetrics     WellnessDailyMetric[]
+  financeAccounts     FinanceAccount[]
+  financeCategories   FinanceCategory[]
+  financeTransactions FinanceTransaction[]
+  financeBudgets      FinanceBudget[]
+  learningItems       LearningItem[]
+  learningSessions    LearningSession[]
+  learningNotes       LearningNote[]
+  countdownEvents     CountdownEvent[]
+  wrappedSnapshots    WrappedSnapshot[]
+  shareCards          ShareCard[]
+  publicShareLinks    PublicShareLink[]
+  exportJobs          ExportJob[]
+
+  @@map("users")
+}
+
+model AuthSession {
+  id               String    @id @default(uuid()) @db.Uuid
+  userId           String    @map("user_id") @db.Uuid
+  familyId         String    @map("family_id") @db.Uuid
+  refreshTokenHash String    @unique @map("refresh_token_hash") @db.Char(64)
+  userAgent        String?   @map("user_agent") @db.VarChar(512)
+  ipHash           String?   @map("ip_hash") @db.Char(64)
+  lastUsedAt       DateTime  @default(now()) @map("last_used_at") @db.Timestamptz(3)
+  expiresAt        DateTime  @map("expires_at") @db.Timestamptz(3)
+  rotatedAt        DateTime? @map("rotated_at") @db.Timestamptz(3)
+  revokedAt        DateTime? @map("revoked_at") @db.Timestamptz(3)
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, revokedAt, expiresAt])
+  @@index([familyId])
+  @@map("auth_sessions")
+}
+
+model OAuthAccount {
+  id                String   @id @default(uuid()) @db.Uuid
+  userId            String   @map("user_id") @db.Uuid
+  provider          String   @db.VarChar(30)
+  providerAccountId String   @map("provider_account_id") @db.VarChar(255)
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@map("oauth_accounts")
+}
+
+model VerificationToken {
+  id         String       @id @default(uuid()) @db.Uuid
+  userId     String       @map("user_id") @db.Uuid
+  purpose    TokenPurpose
+  tokenHash  String       @unique @map("token_hash") @db.Char(64)
+  expiresAt  DateTime     @map("expires_at") @db.Timestamptz(3)
+  consumedAt DateTime?    @map("consumed_at") @db.Timestamptz(3)
+  createdAt  DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, purpose])
+  @@map("verification_tokens")
+}
+
+model AuditLog {
+  id           String   @id @default(uuid()) @db.Uuid
+  userId       String?  @map("user_id") @db.Uuid
+  eventType    String   @map("event_type") @db.VarChar(60)
+  ipHash       String?  @map("ip_hash") @db.Char(64)
+  metadataJson Json     @default("{}") @map("metadata_json")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([eventType, createdAt(sort: Desc)])
+  @@map("audit_logs")
+}
+
+model Subscription {
+  id                 String    @id @default(uuid()) @db.Uuid
+  userId             String    @unique @map("user_id") @db.Uuid
+  planKey            String    @default("FREE") @map("plan_key") @db.VarChar(30)
+  status             String    @default("ACTIVE") @db.VarChar(30)
+  provider           String?   @db.VarChar(30)
+  providerCustomerId String?   @map("provider_customer_id") @db.VarChar(120)
+  providerSubId      String?   @map("provider_sub_id") @db.VarChar(120)
+  currentPeriodEnd   DateTime? @map("current_period_end") @db.Timestamptz(3)
+  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("subscriptions")
+}
+
+// ---------------------------------------------------------------------------
+// Preferences, Tracking Years & Module Toggles
+// ---------------------------------------------------------------------------
+
+model UserPreference {
+  userId                String   @id @map("user_id") @db.Uuid
+  timezone              String   @default("UTC") @db.VarChar(64)
+  weekStartsOn          Int      @default(1) @map("week_starts_on") @db.SmallInt
+  dateFormat            String   @default("MMM_D_YYYY") @map("date_format") @db.VarChar(20)
+  unitSystem            String   @default("METRIC") @map("unit_system") @db.VarChar(10)
+  defaultCurrency       String   @default("INR") @map("default_currency") @db.Char(3)
+  activeTrackingYear    Int      @default(2027) @map("active_tracking_year") @db.SmallInt
+  defaultHeatmapMetric  String   @default("ACTIVITY") @map("default_heatmap_metric") @db.VarChar(20)
+  hideFinanceBalances   Boolean  @default(false) @map("hide_finance_balances")
+  reminderEnabled       Boolean  @default(false) @map("reminder_enabled")
+  reminderLocalTime     String?  @map("reminder_local_time") @db.VarChar(5)
+  onboardingStep        Int      @default(0) @map("onboarding_step") @db.SmallInt
+  feb29RecurrencePolicy String   @default("FEB_28") @map("feb29_recurrence_policy") @db.VarChar(10)
+  updatedAt             DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_preferences")
+}
+
+model TrackingYear {
+  id         String             @id @default(uuid()) @db.Uuid
+  userId     String             @map("user_id") @db.Uuid
+  year       Int                @db.SmallInt
+  status     TrackingYearStatus @default(ACTIVE)
+  intention  String?            @db.VarChar(280)
+  isDefault  Boolean            @default(false) @map("is_default")
+  archivedAt DateTime?          @map("archived_at") @db.Timestamptz(3)
+  createdAt  DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user            User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  moduleOverrides UserModulePreference[]
+
+  @@unique([userId, year])
+  @@index([userId, status])
+  @@map("tracking_years")
+}
+
+model UserModulePreference {
+  id             String    @id @default(uuid()) @db.Uuid
+  userId         String    @map("user_id") @db.Uuid
+  trackingYearId String?   @map("tracking_year_id") @db.Uuid
+  moduleKey      ModuleKey @map("module_key")
+  isEnabled      Boolean   @default(true) @map("is_enabled")
+  sortOrder      Int       @default(0) @map("sort_order") @db.SmallInt
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  trackingYear TrackingYear? @relation(fields: [trackingYearId], references: [id], onDelete: Cascade)
+
+  @@index([userId, trackingYearId])
+  @@map("user_module_preferences")
+}
+
+// ---------------------------------------------------------------------------
+// Daily Spine
+// ---------------------------------------------------------------------------
+
+model DailyEntry {
+  id          String    @id @default(uuid()) @db.Uuid
+  userId      String    @map("user_id") @db.Uuid
+  entryDate   DateTime  @map("entry_date") @db.Date
+  entryYear   Int       @map("entry_year") @db.SmallInt
+  highlight   String?   @db.VarChar(280)
+  intention   String?   @db.VarChar(280)
+  reflection  String?
+  dayRating   Int?      @map("day_rating") @db.SmallInt
+  checkedInAt DateTime? @map("checked_in_at") @db.Timestamptz(3)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, entryDate])
+  @@index([userId, entryYear, entryDate])
+  @@map("daily_entries")
+}
+
+// ---------------------------------------------------------------------------
+// Habits & Effective-Dated Schedules
+// ---------------------------------------------------------------------------
+
+model Habit {
+  id                String        @id @default(uuid()) @db.Uuid
+  userId            String        @map("user_id") @db.Uuid
+  title             String        @db.VarChar(120)
+  description       String?       @db.VarChar(400)
+  category          String        @default("General") @db.VarChar(40)
+  habitType         HabitType     @default(BOOLEAN) @map("habit_type")
+  polarity          HabitPolarity @default(BUILD)
+  targetValue       Decimal?      @map("target_value") @db.Decimal(10, 2)
+  targetUnit        String?       @map("target_unit") @db.VarChar(24)
+  colorToken        String        @default("sage") @map("color_token") @db.VarChar(24)
+  icon              String        @default("check") @db.VarChar(40)
+  startDate         DateTime      @map("start_date") @db.Date
+  endDate           DateTime?     @map("end_date") @db.Date
+  reminderLocalTime String?       @map("reminder_local_time") @db.VarChar(5)
+  status            HabitStatus   @default(ACTIVE)
+  isPinned          Boolean       @default(false) @map("is_pinned")
+  sortOrder         Int           @default(0) @map("sort_order")
+  archivedAt        DateTime?     @map("archived_at") @db.Timestamptz(3)
+  createdAt         DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user          User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  schedules     HabitSchedule[]
+  statusPeriods HabitStatusPeriod[]
+  logs          HabitLog[]
+  goalLinks     GoalHabitLink[]
+
+  @@index([userId, status, sortOrder])
+  @@index([userId, startDate, endDate])
+  @@map("habits")
+}
+
+model HabitSchedule {
+  id                  String            @id @default(uuid()) @db.Uuid
+  habitId             String            @map("habit_id") @db.Uuid
+  userId              String            @map("user_id") @db.Uuid
+  effectiveFrom       DateTime          @map("effective_from") @db.Date
+  scheduleKind        HabitScheduleKind @map("schedule_kind")
+  weekdaysMask        Int?              @map("weekdays_mask") @db.SmallInt
+  timesPerWeek        Int?              @map("times_per_week") @db.SmallInt
+  intervalDays        Int?              @map("interval_days") @db.SmallInt
+  intervalAnchorDate  DateTime?         @map("interval_anchor_date") @db.Date
+  targetValueOverride Decimal?          @map("target_value_override") @db.Decimal(10, 2)
+  createdAt           DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  habit Habit @relation(fields: [habitId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([habitId, effectiveFrom])
+  @@index([habitId, effectiveFrom(sort: Desc)])
+  @@map("habit_schedules")
+}
+
+model HabitStatusPeriod {
+  id        String      @id @default(uuid()) @db.Uuid
+  habitId   String      @map("habit_id") @db.Uuid
+  userId    String      @map("user_id") @db.Uuid
+  status    HabitStatus
+  startDate DateTime    @map("start_date") @db.Date
+  endDate   DateTime?   @map("end_date") @db.Date
+  reason    String?     @db.VarChar(160)
+  createdAt DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  habit Habit @relation(fields: [habitId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([habitId, startDate, endDate])
+  @@map("habit_status_periods")
+}
+
+model HabitLog {
+  id             String         @id @default(uuid()) @db.Uuid
+  habitId        String         @map("habit_id") @db.Uuid
+  userId         String         @map("user_id") @db.Uuid
+  logDate        DateTime       @map("log_date") @db.Date
+  status         HabitLogStatus
+  value          Decimal?       @db.Decimal(10, 2)
+  targetSnapshot Decimal?       @map("target_snapshot") @db.Decimal(10, 2)
+  note           String?        @db.VarChar(280)
+  loggedAt       DateTime       @default(now()) @map("logged_at") @db.Timestamptz(3)
+  updatedAt      DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  habit Habit @relation(fields: [habitId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([habitId, logDate])
+  @@index([userId, logDate])
+  @@index([habitId, logDate(sort: Desc)])
+  @@map("habit_logs")
+}
+
+// ---------------------------------------------------------------------------
+// Goals & Milestones
+// ---------------------------------------------------------------------------
+
+model Goal {
+  id                String           @id @default(uuid()) @db.Uuid
+  userId            String           @map("user_id") @db.Uuid
+  trackingYear      Int              @map("tracking_year") @db.SmallInt
+  title             String           @db.VarChar(160)
+  description       String?
+  category          String           @default("Personal") @db.VarChar(40)
+  timeframe         GoalTimeframe    @default(ANNUAL)
+  quarter           Int?             @db.SmallInt
+  startDate         DateTime         @map("start_date") @db.Date
+  targetDate        DateTime?        @map("target_date") @db.Date
+  progressMode      GoalProgressMode @default(MILESTONE) @map("progress_mode")
+  startValue        Decimal?         @map("start_value") @db.Decimal(14, 2)
+  currentValue      Decimal?         @map("current_value") @db.Decimal(14, 2)
+  targetValue       Decimal?         @map("target_value") @db.Decimal(14, 2)
+  unit              String?          @db.VarChar(24)
+  manualProgressPct Int              @default(0) @map("manual_progress_pct") @db.SmallInt
+  status            GoalStatus       @default(IN_PROGRESS)
+  isPinned          Boolean          @default(false) @map("is_pinned")
+  colorToken        String           @default("sage") @map("color_token") @db.VarChar(24)
+  completedAt       DateTime?        @map("completed_at") @db.Timestamptz(3)
+  sortOrder         Int              @default(0) @map("sort_order")
+  createdAt         DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user         User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  milestones   GoalMilestone[]
+  habitLinks   GoalHabitLink[]
+  progressLogs GoalProgressLog[]
+
+  @@index([userId, trackingYear, status])
+  @@index([userId, isPinned])
+  @@map("goals")
+}
+
+model GoalMilestone {
+  id          String    @id @default(uuid()) @db.Uuid
+  goalId      String    @map("goal_id") @db.Uuid
+  userId      String    @map("user_id") @db.Uuid
+  title       String    @db.VarChar(160)
+  dueDate     DateTime? @map("due_date") @db.Date
+  weight      Int       @default(1) @db.SmallInt
+  isCompleted Boolean   @default(false) @map("is_completed")
+  completedAt DateTime? @map("completed_at") @db.Timestamptz(3)
+  sortOrder   Int       @default(0) @map("sort_order")
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  goal Goal @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([goalId, sortOrder])
+  @@map("goal_milestones")
+}
+
+model GoalHabitLink {
+  goalId            String   @map("goal_id") @db.Uuid
+  habitId           String   @map("habit_id") @db.Uuid
+  userId            String   @map("user_id") @db.Uuid
+  targetCompletions Int?     @map("target_completions")
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  goal  Goal  @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  habit Habit @relation(fields: [habitId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([goalId, habitId])
+  @@map("goal_habit_links")
+}
+
+model GoalProgressLog {
+  id                  String   @id @default(uuid()) @db.Uuid
+  goalId              String   @map("goal_id") @db.Uuid
+  userId              String   @map("user_id") @db.Uuid
+  logDate             DateTime @map("log_date") @db.Date
+  previousValue       Decimal? @map("previous_value") @db.Decimal(14, 2)
+  newValue            Decimal? @map("new_value") @db.Decimal(14, 2)
+  progressPctSnapshot Int      @map("progress_pct_snapshot") @db.SmallInt
+  note                String?  @db.VarChar(400)
+  createdAt           DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  goal Goal @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([goalId, logDate(sort: Desc), createdAt(sort: Desc)])
+  @@map("goal_progress_logs")
+}
+
+// ---------------------------------------------------------------------------
+// Journal, Tags & Media Assets
+// ---------------------------------------------------------------------------
+
+model JournalEntry {
+  id            String           @id @default(uuid()) @db.Uuid
+  userId        String           @map("user_id") @db.Uuid
+  entryDate     DateTime         @map("entry_date") @db.Date
+  entryType     JournalEntryType @default(JOURNAL) @map("entry_type")
+  title         String?          @db.VarChar(200)
+  bodyMarkdown  String           @default("") @map("body_markdown")
+  wordCount     Int              @default(0) @map("word_count")
+  moodScore     Int?             @map("mood_score") @db.SmallInt
+  locationLabel String?          @map("location_label") @db.VarChar(120)
+  isFavorite    Boolean          @default(false) @map("is_favorite")
+  isPinned      Boolean          @default(false) @map("is_pinned")
+  createdAt     DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user  User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tags  JournalEntryTag[]
+  media JournalEntryMedia[]
+
+  @@index([userId, entryDate(sort: Desc)])
+  @@index([userId, isFavorite, entryDate(sort: Desc)])
+  @@map("journal_entries")
+}
+
+model Tag {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  name      String   @db.VarChar(50)
+  slug      String   @db.VarChar(60)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user    User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  entries JournalEntryTag[]
+
+  @@unique([userId, slug])
+  @@map("tags")
+}
+
+model JournalEntryTag {
+  journalEntryId String @map("journal_entry_id") @db.Uuid
+  tagId          String @map("tag_id") @db.Uuid
+
+  journalEntry JournalEntry @relation(fields: [journalEntryId], references: [id], onDelete: Cascade)
+  tag          Tag          @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([journalEntryId, tagId])
+  @@map("journal_entry_tags")
+}
+
+model MediaAsset {
+  id             String       @id @default(uuid()) @db.Uuid
+  userId         String       @map("user_id") @db.Uuid
+  purpose        MediaPurpose
+  status         MediaStatus  @default(PENDING_UPLOAD)
+  storageDriver  String       @map("storage_driver") @db.VarChar(16)
+  storageKey     String       @unique @map("storage_key") @db.VarChar(512)
+  thumbKey       String?      @map("thumb_key") @db.VarChar(512)
+  mimeType       String       @map("mime_type") @db.VarChar(64)
+  sizeBytes      Int          @map("size_bytes")
+  sha256Checksum String?      @map("sha256_checksum") @db.Char(64)
+  width          Int?
+  height         Int?
+  exifStripped   Boolean      @default(false) @map("exif_stripped")
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user    User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  entries JournalEntryMedia[]
+
+  @@index([userId, status, createdAt(sort: Desc)])
+  @@map("media_assets")
+}
+
+model JournalEntryMedia {
+  journalEntryId String  @map("journal_entry_id") @db.Uuid
+  mediaAssetId   String  @map("media_asset_id") @db.Uuid
+  altText        String? @map("alt_text") @db.VarChar(240)
+  caption        String? @db.VarChar(280)
+  sortOrder      Int     @default(0) @map("sort_order") @db.SmallInt
+
+  journalEntry JournalEntry @relation(fields: [journalEntryId], references: [id], onDelete: Cascade)
+  mediaAsset   MediaAsset   @relation(fields: [mediaAssetId], references: [id], onDelete: Cascade)
+
+  @@id([journalEntryId, mediaAssetId])
+  @@map("journal_entry_media")
+}
+
+// ---------------------------------------------------------------------------
+// Wellness (Mood, Fitness, Weight, Daily Metrics)
+// ---------------------------------------------------------------------------
+
+model MoodLog {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  entryDate DateTime @map("entry_date") @db.Date
+  loggedAt  DateTime @default(now()) @map("logged_at") @db.Timestamptz(3)
+  score     Int      @db.SmallInt
+  energy    Int?     @db.SmallInt
+  stress    Int?     @db.SmallInt
+  factors   String[] @default([])
+  note      String?  @db.VarChar(500)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, entryDate(sort: Desc)])
+  @@map("mood_logs")
+}
+
+model FitnessWorkout {
+  id              String    @id @default(uuid()) @db.Uuid
+  userId          String    @map("user_id") @db.Uuid
+  workoutDate     DateTime  @map("workout_date") @db.Date
+  startedAt       DateTime? @map("started_at") @db.Timestamptz(3)
+  activityType    String    @map("activity_type") @db.VarChar(40)
+  title           String    @db.VarChar(140)
+  durationMinutes Int       @map("duration_minutes")
+  distanceMeters  Int?      @map("distance_meters")
+  caloriesKcal    Int?      @map("calories_kcal")
+  avgHeartRate    Int?      @map("avg_heart_rate") @db.SmallInt
+  rpe             Int?      @db.SmallInt
+  exercisesJson   Json?     @map("exercises_json")
+  notes           String?
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, workoutDate(sort: Desc)])
+  @@map("fitness_workouts")
+}
+
+model BodyWeightLog {
+  id          String   @id @default(uuid()) @db.Uuid
+  userId      String   @map("user_id") @db.Uuid
+  logDate     DateTime @map("log_date") @db.Date
+  weightGrams Int      @map("weight_grams")
+  bodyFatPct  Decimal? @map("body_fat_pct") @db.Decimal(4, 1)
+  note        String?  @db.VarChar(280)
+  loggedAt    DateTime @default(now()) @map("logged_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, logDate(sort: Desc)])
+  @@map("body_weight_logs")
+}
+
+model WellnessDailyMetric {
+  id           String   @id @default(uuid()) @db.Uuid
+  userId       String   @map("user_id") @db.Uuid
+  metricDate   DateTime @map("metric_date") @db.Date
+  sleepMinutes Int?     @map("sleep_minutes")
+  sleepQuality Int?     @map("sleep_quality") @db.SmallInt
+  waterMl      Int?     @map("water_ml")
+  steps        Int?
+  restingHr    Int?     @map("resting_hr") @db.SmallInt
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, metricDate])
+  @@map("wellness_daily_metrics")
+}
+
+// ---------------------------------------------------------------------------
+// Personal Finance (Integer Minor Units + Atomic Transfers)
+// ---------------------------------------------------------------------------
+
+model FinanceAccount {
+  id                  String             @id @default(uuid()) @db.Uuid
+  userId              String             @map("user_id") @db.Uuid
+  name                String             @db.VarChar(80)
+  accountType         FinanceAccountType @map("account_type")
+  currency            String             @db.Char(3)
+  openingBalanceMinor BigInt             @default(0) @map("opening_balance_minor")
+  colorToken          String             @default("sage") @map("color_token") @db.VarChar(24)
+  isArchived          Boolean            @default(false) @map("is_archived")
+  sortOrder           Int                @default(0) @map("sort_order")
+  createdAt           DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user         User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions FinanceTransaction[]
+
+  @@index([userId, isArchived, sortOrder])
+  @@map("finance_accounts")
+}
+
+model FinanceCategory {
+  id         String              @id @default(uuid()) @db.Uuid
+  userId     String              @map("user_id") @db.Uuid
+  name       String              @db.VarChar(60)
+  kind       FinanceCategoryKind
+  icon       String              @default("circle") @db.VarChar(40)
+  colorToken String              @default("slate") @map("color_token") @db.VarChar(24)
+  isArchived Boolean             @default(false) @map("is_archived")
+  sortOrder  Int                 @default(0) @map("sort_order")
+
+  user         User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions FinanceTransaction[]
+  budgets      FinanceBudget[]
+
+  @@index([userId, kind, isArchived])
+  @@map("finance_categories")
+}
+
+model FinanceTransaction {
+  id              String        @id @default(uuid()) @db.Uuid
+  userId          String        @map("user_id") @db.Uuid
+  accountId       String        @map("account_id") @db.Uuid
+  categoryId      String?       @map("category_id") @db.Uuid
+  txType          FinanceTxType @map("tx_type")
+  direction       Int           @db.SmallInt
+  amountMinor     BigInt        @map("amount_minor")
+  currency        String        @db.Char(3)
+  transferGroupId String?       @map("transfer_group_id") @db.Uuid
+  txDate          DateTime      @map("tx_date") @db.Date
+  payee           String?       @db.VarChar(120)
+  note            String?       @db.VarChar(400)
+  createdAt       DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user     User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  account  FinanceAccount   @relation(fields: [accountId], references: [id], onDelete: Restrict)
+  category FinanceCategory? @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  @@index([userId, txDate(sort: Desc), createdAt(sort: Desc)])
+  @@index([accountId, txDate(sort: Desc)])
+  @@index([userId, currency, txDate])
+  @@map("finance_transactions")
+}
+
+model FinanceBudget {
+  id         String   @id @default(uuid()) @db.Uuid
+  userId     String   @map("user_id") @db.Uuid
+  categoryId String   @map("category_id") @db.Uuid
+  year       Int      @db.SmallInt
+  month      Int      @db.SmallInt
+  currency   String   @db.Char(3)
+  limitMinor BigInt   @map("limit_minor")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user     User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category FinanceCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, categoryId, year, month, currency])
+  @@map("finance_budgets")
+}
+
+// ---------------------------------------------------------------------------
+// Learning
+// ---------------------------------------------------------------------------
+
+model LearningItem {
+  id              String               @id @default(uuid()) @db.Uuid
+  userId          String               @map("user_id") @db.Uuid
+  itemType        LearningItemType     @map("item_type")
+  title           String               @db.VarChar(200)
+  authorOrSource  String?              @map("author_or_source") @db.VarChar(140)
+  url             String?              @db.VarChar(512)
+  status          LearningStatus       @default(PLANNED)
+  progressUnit    LearningProgressUnit @default(NONE) @map("progress_unit")
+  progressCurrent Int                  @default(0) @map("progress_current")
+  progressTotal   Int?                 @map("progress_total")
+  startedDate     DateTime?            @map("started_date") @db.Date
+  finishedDate    DateTime?            @map("finished_date") @db.Date
+  rating          Int?                 @db.SmallInt
+  tags            String[]             @default([])
+  createdAt       DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user     User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sessions LearningSession[]
+  notes    LearningNote[]
+
+  @@index([userId, status, updatedAt(sort: Desc)])
+  @@map("learning_items")
+}
+
+model LearningSession {
+  id              String   @id @default(uuid()) @db.Uuid
+  userId          String   @map("user_id") @db.Uuid
+  learningItemId  String?  @map("learning_item_id") @db.Uuid
+  sessionDate     DateTime @map("session_date") @db.Date
+  topic           String   @db.VarChar(140)
+  durationMinutes Int      @map("duration_minutes")
+  progressDelta   Int?     @map("progress_delta")
+  focusRating     Int?     @map("focus_rating") @db.SmallInt
+  summary         String?  @db.VarChar(500)
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  learningItem LearningItem? @relation(fields: [learningItemId], references: [id], onDelete: SetNull)
+
+  @@index([userId, sessionDate(sort: Desc)])
+  @@index([learningItemId, sessionDate(sort: Desc)])
+  @@map("learning_sessions")
+}
+
+model LearningNote {
+  id             String   @id @default(uuid()) @db.Uuid
+  learningItemId String   @map("learning_item_id") @db.Uuid
+  userId         String   @map("user_id") @db.Uuid
+  bodyMarkdown   String   @map("body_markdown")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  learningItem LearningItem @relation(fields: [learningItemId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([learningItemId, createdAt(sort: Desc)])
+  @@map("learning_notes")
+}
+
+// ---------------------------------------------------------------------------
+// Countdowns & Events
+// ---------------------------------------------------------------------------
+
+model CountdownEvent {
+  id              String              @id @default(uuid()) @db.Uuid
+  userId          String              @map("user_id") @db.Uuid
+  title           String              @db.VarChar(120)
+  description     String?             @db.VarChar(400)
+  targetDate      DateTime            @map("target_date") @db.Date
+  targetLocalTime String?             @map("target_local_time") @db.VarChar(5)
+  category        String              @default("PERSONAL") @db.VarChar(30)
+  recurrence      CountdownRecurrence @default(NONE)
+  colorToken      String              @default("sage") @map("color_token") @db.VarChar(24)
+  icon            String              @default("calendar") @db.VarChar(40)
+  isPinned        Boolean             @default(false) @map("is_pinned")
+  createdAt       DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isPinned, targetDate])
+  @@map("countdown_events")
+}
+
+// ---------------------------------------------------------------------------
+// Wrapped, Share Cards, Public Links & Data Exports
+// ---------------------------------------------------------------------------
+
+model WrappedSnapshot {
+  id            String   @id @default(uuid()) @db.Uuid
+  userId        String   @map("user_id") @db.Uuid
+  year          Int      @db.SmallInt
+  isFinalized   Boolean  @default(false) @map("is_finalized")
+  payloadJson   Json     @map("payload_json")
+  dataHash      String   @map("data_hash") @db.Char(64)
+  schemaVersion Int      @default(1) @map("schema_version") @db.SmallInt
+  generatedAt   DateTime @default(now()) @map("generated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, year])
+  @@map("wrapped_snapshots")
+}
+
+model ShareCard {
+  id                 String          @id @default(uuid()) @db.Uuid
+  userId             String          @map("user_id") @db.Uuid
+  cardType           ShareCardType   @map("card_type")
+  format             ShareCardFormat @default(STORY_9_16)
+  trackingYear       Int             @map("tracking_year") @db.SmallInt
+  referenceDate      DateTime?       @map("reference_date") @db.Date
+  referenceEntityId  String?         @map("reference_entity_id") @db.Uuid
+  privacyOptionsJson Json            @map("privacy_options_json")
+  snapshotJson       Json            @map("snapshot_json")
+  createdAt          DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user  User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  links PublicShareLink[]
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@map("share_cards")
+}
+
+model PublicShareLink {
+  id                 String          @id @default(uuid()) @db.Uuid
+  userId             String          @map("user_id") @db.Uuid
+  shareCardId        String?         @map("share_card_id") @db.Uuid
+  tokenHash          String          @unique @map("token_hash") @db.Char(64)
+  tokenPrefix        String          @map("token_prefix") @db.VarChar(12)
+  cardType           ShareCardType   @map("card_type")
+  format             ShareCardFormat
+  publicSnapshotJson Json            @map("public_snapshot_json")
+  viewCount          Int             @default(0) @map("view_count")
+  expiresAt          DateTime?       @map("expires_at") @db.Timestamptz(3)
+  revokedAt          DateTime?       @map("revoked_at") @db.Timestamptz(3)
+  createdAt          DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  shareCard ShareCard? @relation(fields: [shareCardId], references: [id], onDelete: SetNull)
+
+  @@index([userId, revokedAt, createdAt(sort: Desc)])
+  @@map("public_share_links")
+}
+
+model ExportJob {
+  id          String       @id @default(uuid()) @db.Uuid
+  userId      String       @map("user_id") @db.Uuid
+  format      ExportFormat
+  status      ExportStatus @default(PENDING)
+  yearFilter  Int?         @map("year_filter") @db.SmallInt
+  storageKey  String?      @map("storage_key") @db.VarChar(512)
+  sizeBytes   BigInt?      @map("size_bytes")
+  errorCode   String?      @map("error_code") @db.VarChar(60)
+  requestedAt DateTime     @default(now()) @map("requested_at") @db.Timestamptz(3)
+  completedAt DateTime?    @map("completed_at") @db.Timestamptz(3)
+  expiresAt   DateTime?    @map("expires_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, requestedAt(sort: Desc)])
+  @@index([status, expiresAt])
+  @@map("export_jobs")
+}

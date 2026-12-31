@@ -1,0 +1,153 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-canvas: #f6f2ea;
+  --bg-surface: #fcfbf7;
+  --bg-sidebar: #efeae0;
+  --bg-subtle: #eae4d8;
+  --bg-muted: #e1d9cb;
+
+  --border-subtle: #ddd5c7;
+  --border-strong: #c5bba8;
+
+  --text-primary: #181713;
+  --text-secondary: #534e45;
+  --text-muted: #696257;
+
+  /* Signature Botanical Pine */
+  --accent: #1f4a38;
+  --accent-hover: #163628;
+  --accent-mid: #3c6f59;
+  --accent-soft: #e2ebe5;
+
+  /* Signature Bookmark Terracotta (used sparingly for Today & active markers) */
+  --ribbon: #b04e32;
+  --ribbon-soft: #f6e8e3;
+
+  /* Deep Nocturnal Pine surface for high-contrast editorial bands */
+  --bg-forest: #172a21;
+  --forest-ink: #f6f2ea;
+  --forest-muted: #bfd0c4;
+  --forest-rule: rgba(246, 242, 234, 0.14);
+
+  --danger: #9e322b;
+  --danger-soft: #f8eae8;
+  --warning: #875510;
+  --warning-soft: #f9f1e2;
+  --info: #29516f;
+  --info-soft: #e9f0f5;
+
+  /* Year-in-Ink intensity ramp */
+  --heat-0: #ece6da;
+  --heat-1: #d2e0d6;
+  --heat-2: #9bc0aa;
+  --heat-3: #4d8266;
+  --heat-4: #1f4a38;
+
+  /* Mood ramp */
+  --mood-1: #cbb5ad;
+  --mood-2: #ddd0c4;
+  --mood-3: #e3ded2;
+  --mood-4: #9bc0aa;
+  --mood-5: #1f4a38;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background-color: var(--bg-canvas);
+    background-image: radial-gradient(
+      ellipse 120% 70% at 50% -10%,
+      rgba(255, 253, 248, 0.72) 0%,
+      rgba(246, 242, 234, 0) 68%
+    );
+    color: var(--text-primary);
+  }
+
+  ::selection {
+    background-color: var(--accent-soft);
+    color: var(--text-primary);
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.font-editorial {
+  font-family: var(--font-display), Georgia, 'Times New Roman', serif;
+  font-optical-sizing: auto;
+}
+
+/* Subtle diagonal hatch for paused / excused calendar cells */
+.heat-paused {
+  background-color: #ece6da;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 3px,
+    rgba(105, 98, 87, 0.24) 3px,
+    rgba(105, 98, 87, 0.24) 4px
+  );
+}
+
+/* Minimal editorial rule ticks for the annual ribbon */
+.ribbon-ruler {
+  background-image: repeating-linear-gradient(
+    to right,
+    rgba(24, 23, 19, 0.14) 0,
+    rgba(24, 23, 19, 0.14) 1px,
+    transparent 1px,
+    transparent calc(100% / 12)
+  );
+}
+
+/* Subtle drafting-paper dot grid for marketing showcase framing */
+.paper-dots {
+  background-image: radial-gradient(rgba(24, 23, 19, 0.10) 0.9px, transparent 0.9px);
+  background-size: 20px 20px;
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0.92;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-rise {
+  animation: rise-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-rise-delay {
+  animation: rise-in 0.65s 0.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

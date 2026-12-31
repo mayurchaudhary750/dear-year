@@ -1,0 +1,16 @@
+packages:
+  - 'apps/*'
+  - 'packages/*'
+
+allowBuilds:
+  esbuild: true
+  '@prisma/engines': true
+  prisma: true
+  '@prisma/client': true
+  '@nestjs/core': true
+  '@scarf/scarf': false
+
+overrides:
+  postcss: '>=8.5.23'
+  deepmerge-ts: '>=8.0.0'
+  effect: '>=3.22.1 <4.0.0'
