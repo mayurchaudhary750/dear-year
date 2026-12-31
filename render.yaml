@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: dearyear
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/v1/health/ready
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: TRUST_PROXY
+        value: "1"
+      - key: ENABLE_SWAGGER
+        value: "false"
+      - key: ARGON2_MEMORY_KB
+        value: "16384"
+      - key: EMAIL_DRIVER
+        value: console
+      - key: STORAGE_DRIVER
+        value: local
+      - key: STORAGE_LOCAL_DIR
+        value: /tmp/dearyear-storage
+      - key: AUTH_SESSION_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false

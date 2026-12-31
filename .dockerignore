@@ -1,0 +1,17 @@
+.git
+.github
+checkpoints
+node_modules
+**/node_modules
+apps/web/.next
+apps/api/dist
+packages/*/dist
+coverage
+playwright-report
+test-results
+apps/api/storage
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
